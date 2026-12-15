@@ -307,6 +307,35 @@ try {
     Warn "Could not update Wow.exe to allow low-level raid groups ($($_.Exception.Message)). Everything else works."
   }
 
+  # ---- 6d. Wow.exe memory limit (Large Address Aware) ----
+  # The stock 3.3.5a client (build 12340) is a 32-bit program without the IMAGE_FILE_LARGE_ADDRESS_AWARE flag, so Windows gives it 2 GB of address space; Tofu's retail models (patch-m), HD characters, playerbots, and addons fill that and the client crashes with "Not enough memory resources are available to process this command" (M2Shared.cpp). The flag is bit 0x0020 of the PE header's Characteristics field at file offset 0x126 (e_lfanew 0x110 + 0x16): stock 03 01 (0x0103) becomes 23 01 (0x0123), which gives the client 4 GB on 64-bit Windows. No code changes, and the header checksum is not checked for programs. Only a Wow.exe with exactly the stock or the patched bytes there is touched, and the first change saves the original as Tofu\Wow.exe.original.
+  $laaOff = 0x126
+  $laaStock = [byte[]](0x03, 0x01)
+  $laaPatched = [byte[]](0x23, 0x01)
+  try {
+    $bytes = [IO.File]::ReadAllBytes($exe)
+    $now = [byte[]]::new(2)
+    $isPE = $bytes.Length -ge 0x128 -and [BitConverter]::ToInt32($bytes, 0x3C) -eq 0x110
+    if ($isPE) { [Array]::Copy($bytes, $laaOff, $now, 0, 2) }
+    $ver = (Get-Item -LiteralPath $exe).VersionInfo
+    if ($isPE -and [Linq.Enumerable]::SequenceEqual($now, $laaPatched)) {
+      # already patched
+    } elseif (-not $isPE -or -not [Linq.Enumerable]::SequenceEqual($now, $laaStock) -or ($ver.FileMajorPart -eq 3 -and $ver.FilePrivatePart -ne 12340)) {
+      Say '  note: this Wow.exe is not the standard 3.3.5a build, so its memory limit was left alone (it may crash when it runs out of memory).'
+    } else {
+      $orig = Join-Path $Tofu 'Wow.exe.original'
+      if (-not (Test-Path -LiteralPath $orig)) { Copy-Item -LiteralPath $exe -Destination $orig }
+      $fs = [IO.File]::Open($exe, [IO.FileMode]::Open, [IO.FileAccess]::Write, [IO.FileShare]::None)
+      try { $fs.Position = $laaOff; $fs.Write($laaPatched, 0, 2) } finally { $fs.Close() }
+      $check = [IO.File]::ReadAllBytes($exe)
+      if ($check[$laaOff] -ne 0x23 -or $check[$laaOff + 1] -ne 0x01) { throw 'the new bytes did not stick' }
+      Say '  let WoW use up to 4 GB of memory, so it runs out of memory less often (Wow.exe updated; the original is in Tofu\Wow.exe.original)'
+      $script:Changed = $true
+    }
+  } catch {
+    Warn "Could not update Wow.exe to use more memory ($($_.Exception.Message)). Everything else works."
+  }
+
   # ---- 7. clean up ----
   $legacy = Join-Path $WowDir 'Tofu Patches'
   if (Test-Path -LiteralPath $legacy) { Remove-Item -LiteralPath $legacy -Recurse -Force; Say '  removed the old Tofu Patches folder' }

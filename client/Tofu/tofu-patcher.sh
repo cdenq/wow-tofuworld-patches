@@ -228,6 +228,23 @@ case "$(raid_bytes)" in
   *) say '  note: this Wow.exe is not the standard 3.3.5a build, so its raid level check was left alone (raid groups may need level 10).' ;;
 esac
 
+# ---- 6d. Wow.exe memory limit (Large Address Aware) ----
+# The stock 3.3.5a client (build 12340) is a 32-bit program without the IMAGE_FILE_LARGE_ADDRESS_AWARE flag, so it gets 2 GB of address space (Wine honors the flag too); Tofu's retail models (patch-m), HD characters, playerbots, and addons fill that and the client crashes with "Not enough memory resources are available to process this command" (M2Shared.cpp). The flag is bit 0x0020 of the PE header's Characteristics field at file offset 0x126 = 294 (e_lfanew 0x110 + 0x16): stock 03 01 (0x0103) becomes 23 01 (0x0123), which gives the client 4 GB. No code changes, and the header checksum is not checked for programs. Only a Wow.exe with exactly the stock or the patched bytes there (and e_lfanew 0x110) is touched, and the first change saves the original as Tofu/Wow.exe.original.
+LAA_OFF=294
+laa_bytes() { [ "$(od -An -tx1 -j 60 -N 4 "$EXE" 2>/dev/null | tr -d ' \n')" = 10010000 ] && od -An -tx1 -j "$LAA_OFF" -N 2 "$EXE" 2>/dev/null | tr -d ' \n'; }
+case "$(laa_bytes)" in
+  2301) ;;
+  0301)
+    if { [ -f "$TOFU/Wow.exe.original" ] || cp -p "$EXE" "$TOFU/Wow.exe.original"; } && printf '\043' | dd of="$EXE" bs=1 seek="$LAA_OFF" conv=notrunc 2>/dev/null && [ "$(laa_bytes)" = 2301 ]; then
+      say '  let WoW use up to 4 GB of memory, so it runs out of memory less often (Wow.exe updated; the original is in Tofu/Wow.exe.original)'
+      CHANGED=1
+    else
+      warn 'Could not update Wow.exe to use more memory. Everything else works.'
+    fi
+    ;;
+  *) say '  note: this Wow.exe is not the standard 3.3.5a build, so its memory limit was left alone (it may crash when it runs out of memory).' ;;
+esac
+
 # ---- 7. clean up ----
 [ -d "$WOW/Tofu Patches" ] && rm -rf "$WOW/Tofu Patches" && say '  removed the old Tofu Patches folder'
 # Cache holds the item, creature, and quest data the server sends; it is cleared at every launch so server-side changes (custom SQL with no new patch) always show (Chris, 2026-11-19).
