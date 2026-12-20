@@ -339,9 +339,16 @@ try {
   # ---- 7. clean up ----
   $legacy = Join-Path $WowDir 'Tofu Patches'
   if (Test-Path -LiteralPath $legacy) { Remove-Item -LiteralPath $legacy -Recurse -Force; Say '  removed the old Tofu Patches folder' }
-  # Cache holds the item, creature, and quest data the server sends; it is cleared at every launch so server-side changes (custom SQL with no new patch) always show (Chris, 2026-11-19).
+  # Cache holds the item, creature, and quest data the server sends. It is cleared only when the release version changes (Chris, 2026-12-20), so a server-side change the client must see (custom SQL with no new patch) ships with a publish.
   $cache = Join-Path $WowDir 'Cache'
-  if (Test-Path -LiteralPath $cache) { Remove-Item -LiteralPath $cache -Recurse -Force; Say '  cleared the Cache folder' }
+  $versionFile = Join-Path $Tofu 'version.txt'
+  $oldVersion = ''
+  if (Test-Path -LiteralPath $versionFile) { $oldVersion = ([string](Get-Content -LiteralPath $versionFile -TotalCount 1)).Trim() }
+  if ($oldVersion -ne $M.Version) {
+    if (Test-Path -LiteralPath $cache) { Remove-Item -LiteralPath $cache -Recurse -Force; Say '  cleared the Cache folder (new release)' }
+  } else {
+    Say '  kept the Cache folder (same release)'
+  }
   Set-Content -LiteralPath (Join-Path $Data 'Tofu Patch Version.txt') -Value "Tofu Worldview patches, version $($M.Version)" -Encoding ASCII
   Set-Content -LiteralPath (Join-Path $Tofu 'version.txt') -Value $M.Version -Encoding ASCII
 } catch {

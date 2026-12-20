@@ -247,8 +247,14 @@ esac
 
 # ---- 7. clean up ----
 [ -d "$WOW/Tofu Patches" ] && rm -rf "$WOW/Tofu Patches" && say '  removed the old Tofu Patches folder'
-# Cache holds the item, creature, and quest data the server sends; it is cleared at every launch so server-side changes (custom SQL with no new patch) always show (Chris, 2026-11-19).
-if [ -d "$WOW/Cache" ]; then rm -rf "$WOW/Cache"; say '  cleared the Cache folder'; fi
+# Cache holds the item, creature, and quest data the server sends. It is cleared only when the release version changes (Chris, 2026-12-20), so a server-side change the client must see (custom SQL with no new patch) ships with a publish.
+OLD_VERSION=''
+[ -f "$TOFU/version.txt" ] && OLD_VERSION=$(head -n 1 "$TOFU/version.txt" | tr -d '\r' | tr -d ' ')
+if [ "$OLD_VERSION" != "$VERSION" ]; then
+  if [ -d "$WOW/Cache" ]; then rm -rf "$WOW/Cache"; say '  cleared the Cache folder (new release)'; fi
+else
+  say '  kept the Cache folder (same release)'
+fi
 printf 'Tofu Worldview patches, version %s\r\n' "$VERSION" > "$DATA/Tofu Patch Version.txt"
 printf '%s\n' "$VERSION" > "$TOFU/version.txt"
 
