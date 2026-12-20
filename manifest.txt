@@ -1,11 +1,11 @@
 # Tofu WoW manifest, written by publish.sh. Tab-separated. Lines: version, realmlist, keep, standard, then script/data/addons: kind name sha1 size url [addon folders separated by |].
-version	2026.12.19.4
+version	2026.12.20.1
 realmlist	tofutemple.zapto.org
 keep	patch-h.mpq	patch-s.mpq
 standard	Patch-H.MPQ
-script	tofu-patcher.ps1	e2463b5bb79ce54d870be2b1b0afa231e80028a6	19324	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.15.1/tofu-patcher.ps1
-script	tofu-patcher.sh	882272dbc64e07272de6f326e922df1b281b843d	13469	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.15.1/tofu-patcher.sh
+script	tofu-patcher.ps1	dfffeebac67ebb6f8083f720a3bdbc259de45382	19698	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.20.1/tofu-patcher.ps1
+script	tofu-patcher.sh	4c92f54b3b13ffd75e1153512b189c7822adb46b	13750	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.20.1/tofu-patcher.sh
 data	patch-p.mpq	3857565b92ce94655a434e44790971db5f45d7d7	25908765	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.11.18.4/patch-p.mpq
-data	patch-z.mpq	1818ff648bb526d7fc855e99f8e56ccda75e1b9d	117008111	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.19.4/patch-z.mpq
+data	patch-z.mpq	dc64986f0864958aede80b3c14eff6981f6ef4ac	117016683	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.20.1/patch-z.mpq
 data	patch-m.mpq	021d8154b1a024d8218f379f8221642689cd2a97	2816745335	bundled
-addons	TofuWorldview-AddOns.zip	f615cbe7dfda69fd6b8d9022465cac38d6048098	499230	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.19.4/TofuWorldview-AddOns.zip	Journal|Postal|SushiSort|TofuQuestShelf|TofuRaidFix|TofuSetup|UnBot|YssBossLoot
+addons	TofuWorldview-AddOns.zip	86bb70607fe6eb08c4f60b6bac3fe1af5b112d9f	501025	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.20.1/TofuWorldview-AddOns.zip	Journal|Postal|SushiSort|TofuQuestShelf|TofuRaidFix|TofuSetup|UnBot|YssBossLoot
