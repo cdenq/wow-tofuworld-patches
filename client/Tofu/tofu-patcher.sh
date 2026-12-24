@@ -179,6 +179,16 @@ EOF
   fi
 fi
 
+# ---- 5b. client ID ----
+# A small addon that tells the server which WoW install this is, so the patch notes pop up once per client and not once per account (addons can only save settings per account). The ID is a hash of the computer's own machine ID and this folder, worked out again at every launch, so a copied client never shares one. Without it the game counts by account, so a failure here only prints a note.
+if [ "$(uname)" = Darwin ]; then MACHINE=$(ioreg -rd1 -c IOPlatformExpertDevice 2>/dev/null | awk -F'"' '/IOPlatformUUID/ { print $4 }'); else MACHINE=$(cat /etc/machine-id 2>/dev/null); fi
+ID_DIR="$WOW/Interface/AddOns/TofuClientId"
+CLIENT_ID=''
+[ -n "$MACHINE" ] && CLIENT_ID=$(printf '%s|%s' "$MACHINE" "$WOW" | shasum -a 1 | cut -d' ' -f1)
+if [ -z "$CLIENT_ID" ] || ! mkdir -p "$ID_DIR" || ! printf '%s\r\n' '## Interface: 30300' '## Title: Tofu Client ID' '## Notes: Lets patch notes show once per PC. Written by the Tofu launcher.' 'TofuClientId.lua' > "$ID_DIR/TofuClientId.toc" || ! printf 'TOFU_CLIENT_ID = "%s"\r\n' "$CLIENT_ID" > "$ID_DIR/TofuClientId.lua"; then
+  say '  note: could not write the client ID, so patch notes may pop up once per account.'
+fi
+
 # ---- 6. realmlist ----
 if [ -n "$REALMLIST" ]; then
   want="set realmlist $REALMLIST"

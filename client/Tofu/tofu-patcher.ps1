@@ -240,6 +240,20 @@ try {
     }
   }
 
+  # ---- 5b. client ID ----
+  # A small addon that tells the server which WoW install this is, so the patch notes pop up once per client and not once per account (addons can only save settings per account). The ID is a hash of Windows' own machine ID and this folder, worked out again at every launch, so a copied client never shares one. Without it the game counts by account, so a failure here only prints a note.
+  try {
+    $machine = (Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Cryptography' -Name MachineGuid).MachineGuid
+    $sha = [Security.Cryptography.SHA1]::Create()
+    $clientId = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes("$machine|$($WowDir.ToLower())"))).Replace('-', '').ToLower()
+    $idDir = Join-Path $WowDir 'Interface\AddOns\TofuClientId'
+    New-Item -ItemType Directory -Force -Path $idDir | Out-Null
+    Set-Content -LiteralPath (Join-Path $idDir 'TofuClientId.toc') -Value @('## Interface: 30300', '## Title: Tofu Client ID', '## Notes: Lets patch notes show once per PC. Written by the Tofu launcher.', 'TofuClientId.lua') -Encoding ASCII
+    Set-Content -LiteralPath (Join-Path $idDir 'TofuClientId.lua') -Value "TOFU_CLIENT_ID = `"$clientId`"" -Encoding ASCII
+  } catch {
+    Say "  note: could not write the client ID ($($_.Exception.Message)), so patch notes may pop up once per account."
+  }
+
   # ---- 6. realmlist ----
   if ($M.Realmlist) {
     $want = "set realmlist $($M.Realmlist)"
