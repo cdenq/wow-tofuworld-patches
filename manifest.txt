@@ -1,11 +1,11 @@
 # Tofu WoW manifest, written by publish.sh. Tab-separated. Lines: version, realmlist, keep, standard, then script/data/addons: kind name sha1 size url [addon folders separated by |].
-version	2026.12.24.5
+version	2026.12.25.1
 realmlist	tofutemple.zapto.org
 keep	patch-h.mpq	patch-s.mpq
 standard	Patch-H.MPQ
 script	tofu-patcher.ps1	09aa3a9db478b9b876c63e998cc6dd37a39531aa	21081	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.24.1/tofu-patcher.ps1
 script	tofu-patcher.sh	2eec254afb93ac6f4eccc41c0584d9ebc68499bd	14937	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.24.1/tofu-patcher.sh
 data	patch-p.mpq	3857565b92ce94655a434e44790971db5f45d7d7	25908765	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.11.18.4/patch-p.mpq
-data	patch-z.mpq	e09bc890f1f5b269758324cb0ada7784cd203eda	117045455	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.24.5/patch-z.mpq
+data	patch-z.mpq	802799645db0d86df5cf36ad1f8bb89a8e60c809	117049511	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.1/patch-z.mpq
 data	patch-m.mpq	c27241b4deede20bc9ae5b063bf4b7598a0db635	2816745080	bundled
-addons	TofuWorldview-AddOns.zip	82143db6299e5bd71dae2d373eca124b4dd8ffa5	695769	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.24.5/TofuWorldview-AddOns.zip	Journal|Postal|SushiSort|TofuBot|TofuQuestShelf|TofuRaidFix|TofuSetup|TofuWealth|YssBossLoot
+addons	TofuWorldview-AddOns.zip	884dfeadaac0e64ee4d48027793488a8473fb051	719409	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.1/TofuWorldview-AddOns.zip	Journal|Postal|SushiSort|TofuBot|TofuQuestShelf|TofuRaidFix|TofuSetup|TofuWealth|YssBossLoot
