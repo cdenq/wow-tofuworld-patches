@@ -1,11 +1,11 @@
 # Tofu WoW manifest, written by publish.sh. Tab-separated. Lines: version, realmlist, keep, standard, then script/data/addons: kind name sha1 size url [addon folders separated by |].
-version	2026.12.25.1
+version	2026.12.25.2
 realmlist	tofutemple.zapto.org
 keep	patch-h.mpq	patch-s.mpq
 standard	Patch-H.MPQ
-script	tofu-patcher.ps1	09aa3a9db478b9b876c63e998cc6dd37a39531aa	21081	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.24.1/tofu-patcher.ps1
-script	tofu-patcher.sh	2eec254afb93ac6f4eccc41c0584d9ebc68499bd	14937	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.24.1/tofu-patcher.sh
+script	tofu-patcher.ps1	1ec91c5e1a556ebc0fe4868ccc8d794af4be817c	22899	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.2/tofu-patcher.ps1
+script	tofu-patcher.sh	c68a87bece39ee270c5b3ee2eba74c9650a18e96	16165	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.2/tofu-patcher.sh
 data	patch-p.mpq	3857565b92ce94655a434e44790971db5f45d7d7	25908765	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.11.18.4/patch-p.mpq
-data	patch-z.mpq	802799645db0d86df5cf36ad1f8bb89a8e60c809	117049511	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.1/patch-z.mpq
+data	patch-z.mpq	e8e1d50ac62e64312f6c13e65841186454ba99a3	117064872	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.2/patch-z.mpq
 data	patch-m.mpq	c27241b4deede20bc9ae5b063bf4b7598a0db635	2816745080	bundled
-addons	TofuWorldview-AddOns.zip	884dfeadaac0e64ee4d48027793488a8473fb051	719409	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.1/TofuWorldview-AddOns.zip	Journal|Postal|SushiSort|TofuBot|TofuQuestShelf|TofuRaidFix|TofuSetup|TofuWealth|YssBossLoot
+addons	TofuWorldview-AddOns.zip	4d4f029a30c085b37da66c0a73896e73cca8c9bd	726845	https://github.com/cdenq/wow-tofuworld-patches/releases/download/v2026.12.25.2/TofuWorldview-AddOns.zip	Journal|TofuBot|TofuMail|TofuQuestShelf|TofuRaidFix|TofuSetup|TofuSort|TofuWealth|YssBossLoot
