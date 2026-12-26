@@ -179,6 +179,27 @@ EOF
   fi
 fi
 
+# ---- 5a. addons renamed by Tofu ----
+# Postal is now TofuMail and Sushi Sort is now TofuSort. WoW names a settings file after its addon folder, so each old settings file moves to the new name (with its variable renamed) before the game starts; a new file that already exists is never replaced. The old folders are deleted even when they came with the client zip, because two copies of one addon would both act on the mailbox and the bags. Runs only when the pack holds the new addon.
+rename_addon() {
+  local old="$1" new="$2" oldvar="$3" newvar="$4" f t
+  case "|$folders|" in *"|$new|"*) ;; *) return 0 ;; esac
+  rm -rf "$WOW/Interface/AddOns/$old" || warn "could not delete the old $old addon"
+  [ -d "$WOW/WTF/Account" ] || return 0
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    t="${f%/*}/$new.lua"
+    [ -e "$t" ] && continue
+    if LC_ALL=C sed "s/^$oldvar = /$newvar = /" "$f" > "$t.part" && mv "$t.part" "$t"; then rm -f "$f"; else warn "could not move the $old settings to $new"; fi
+  done <<EOF
+$(find "$WOW/WTF/Account" -type f -path "*/SavedVariables/$old.lua")
+EOF
+}
+if [ -n "$ADDONS" ]; then
+  rename_addon Postal TofuMail Postal3DB TofuMailDB
+  rename_addon SushiSort TofuSort SOCD TofuSortDB
+fi
+
 # ---- 5b. client ID ----
 # A small addon that tells the server which WoW install this is, so the patch notes pop up once per client and not once per account (addons can only save settings per account). The ID is a hash of the computer's own machine ID and this folder, worked out again at every launch, so a copied client never shares one. Without it the game counts by account, so a failure here only prints a note.
 if [ "$(uname)" = Darwin ]; then MACHINE=$(ioreg -rd1 -c IOPlatformExpertDevice 2>/dev/null | awk -F'"' '/IOPlatformUUID/ { print $4 }'); else MACHINE=$(cat /etc/machine-id 2>/dev/null); fi

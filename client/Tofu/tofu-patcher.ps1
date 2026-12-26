@@ -240,6 +240,31 @@ try {
     }
   }
 
+  # ---- 5a. addons renamed by Tofu ----
+  # Postal is now TofuMail and Sushi Sort is now TofuSort. WoW names a settings file after its addon folder, so each old settings file moves to the new name (with its variable renamed) before the game starts; a new file that already exists is never replaced. The old folders are deleted even when they came with the client zip, because two copies of one addon would both act on the mailbox and the bags. Runs only when the pack holds the new addon.
+  if ($M.Addons) {
+    $renamed = @(@('Postal', 'TofuMail', 'Postal3DB', 'TofuMailDB'), @('SushiSort', 'TofuSort', 'SOCD', 'TofuSortDB'))
+    foreach ($r in $renamed) {
+      if ($M.Addons.Folders -notcontains $r[1]) { continue }
+      try {
+        $oldDir = Join-Path $WowDir ('Interface\AddOns\' + $r[0])
+        if (Test-Path -LiteralPath $oldDir) { Remove-Item -LiteralPath $oldDir -Recurse -Force }
+        $accounts = Join-Path $WowDir 'WTF\Account'
+        if (-not (Test-Path -LiteralPath $accounts)) { continue }
+        foreach ($f in @(Get-ChildItem -LiteralPath $accounts -Recurse -File -Filter ($r[0] + '.lua') | Where-Object { $_.Directory.Name -eq 'SavedVariables' })) {
+          $new = Join-Path $f.DirectoryName ($r[1] + '.lua')
+          if (Test-Path -LiteralPath $new) { continue }
+          $utf8 = New-Object System.Text.UTF8Encoding($false)
+          $text = [IO.File]::ReadAllText($f.FullName, $utf8)
+          $text = [regex]::Replace($text, '(?m)^' + $r[2] + '(?= = )', $r[3])
+          [IO.File]::WriteAllText("$new.part", $text, $utf8)
+          Move-Item -LiteralPath "$new.part" -Destination $new
+          Remove-Item -LiteralPath $f.FullName -Force
+        }
+      } catch { Warn "could not move the $($r[0]) settings to $($r[1]): $($_.Exception.Message)" }
+    }
+  }
+
   # ---- 5b. client ID ----
   # A small addon that tells the server which WoW install this is, so the patch notes pop up once per client and not once per account (addons can only save settings per account). The ID is a hash of Windows' own machine ID and this folder, worked out again at every launch, so a copied client never shares one. Without it the game counts by account, so a failure here only prints a note.
   try {
