@@ -276,6 +276,24 @@ case "$(laa_bytes)" in
   *) say '  note: this Wow.exe is not the standard 3.3.5a build, so its memory limit was left alone (it may crash when it runs out of memory).' ;;
 esac
 
+# ---- 6e. Wow.exe inspecting enemy players ----
+# The stock 3.3.5a client (build 12340) refuses to inspect a player you can attack: CanInspect (0x522710) and the check it shares with NotifyInspect (0x520410) both ask whether you can attack the player and give up when you can. Tofu Worldview allows it, so the jump after each of the two questions is taken out: at file offset 0x11F85F = 1177695 75 4D becomes 90 90, and at 0x121BAA = 1186730 75 4F becomes 90 90. The range check and the check that it is a player stay. Only a Wow.exe with exactly the stock or the patched bytes at both places is touched, and the first change saves the original as Tofu/Wow.exe.original. The server answers through mod-forever-journal, and the Journal addon puts Inspect into the menu.
+INSPECT_A=1177695
+INSPECT_B=1186730
+inspect_bytes() { od -An -tx1 -j $((INSPECT_A - 2)) -N 6 "$EXE" 2>/dev/null | tr -d ' \n'; od -An -tx1 -j $((INSPECT_B - 2)) -N 6 "$EXE" 2>/dev/null | tr -d ' \n'; }
+case "$(inspect_bytes)" in
+  84c090908b1684c090908b17) ;;
+  84c0754d8b1684c0754f8b17|84c090908b1684c0754f8b17|84c0754d8b1684c090908b17)
+    if { [ -f "$TOFU/Wow.exe.original" ] || cp -p "$EXE" "$TOFU/Wow.exe.original"; } && printf '\220\220' | dd of="$EXE" bs=1 seek="$INSPECT_A" conv=notrunc 2>/dev/null && printf '\220\220' | dd of="$EXE" bs=1 seek="$INSPECT_B" conv=notrunc 2>/dev/null && [ "$(inspect_bytes)" = 84c090908b1684c090908b17 ]; then
+      say '  allowed inspecting enemy players (Wow.exe updated; the original is in Tofu/Wow.exe.original)'
+      CHANGED=1
+    else
+      warn 'Could not update Wow.exe to inspect enemy players. Everything else works.'
+    fi
+    ;;
+  *) say '  note: this Wow.exe is not the standard 3.3.5a build, so its inspect check was left alone (enemy players cannot be inspected).' ;;
+esac
+
 # ---- 7. clean up ----
 [ -d "$WOW/Tofu Patches" ] && rm -rf "$WOW/Tofu Patches" && say '  removed the old Tofu Patches folder'
 # Cache holds the item, creature, and quest data the server sends. It is cleared only when the release version changes (Chris, 2026-12-20), so a server-side change the client must see (custom SQL with no new patch) ships with a publish.

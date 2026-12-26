@@ -375,6 +375,35 @@ try {
     Warn "Could not update Wow.exe to use more memory ($($_.Exception.Message)). Everything else works."
   }
 
+  # ---- 6e. Wow.exe inspecting enemy players ----
+  # The stock 3.3.5a client (build 12340) refuses to inspect a player you can attack: CanInspect (0x522710) and the check it shares with NotifyInspect (0x520410) both ask whether you can attack the player and give up when you can. Tofu Worldview allows it, so the jump after each of the two questions is taken out: at file offset 0x11F85F 75 4D becomes 90 90, and at 0x121BAA 75 4F becomes 90 90. The range check and the check that it is a player stay. Only a Wow.exe with exactly the stock or the patched bytes at both places is touched, and the first change saves the original as Tofu\Wow.exe.original. The server answers through mod-forever-journal, and the Journal addon puts Inspect into the menu.
+  $inspectAt = @(0x11F85D, 0x121BA8)
+  $inspectStock = @('84C0754D8B16', '84C0754F8B17')
+  $inspectPatched = @('84C090908B16', '84C090908B17')
+  try {
+    $bytes = [IO.File]::ReadAllBytes($exe)
+    $now = @('', '')
+    foreach ($i in 0, 1) { if ($bytes.Length -ge $inspectAt[$i] + 6) { $now[$i] = [BitConverter]::ToString($bytes, $inspectAt[$i], 6).Replace('-', '') } }
+    $known = ($now[0] -eq $inspectStock[0] -or $now[0] -eq $inspectPatched[0]) -and ($now[1] -eq $inspectStock[1] -or $now[1] -eq $inspectPatched[1])
+    $ver = (Get-Item -LiteralPath $exe).VersionInfo
+    if ($now[0] -eq $inspectPatched[0] -and $now[1] -eq $inspectPatched[1]) {
+      # already patched
+    } elseif (-not $known -or ($ver.FileMajorPart -eq 3 -and $ver.FilePrivatePart -ne 12340)) {
+      Say '  note: this Wow.exe is not the standard 3.3.5a build, so its inspect check was left alone (enemy players cannot be inspected).'
+    } else {
+      $orig = Join-Path $Tofu 'Wow.exe.original'
+      if (-not (Test-Path -LiteralPath $orig)) { Copy-Item -LiteralPath $exe -Destination $orig }
+      $fs = [IO.File]::Open($exe, [IO.FileMode]::Open, [IO.FileAccess]::Write, [IO.FileShare]::None)
+      try { foreach ($at in $inspectAt) { $fs.Position = $at + 2; $fs.Write([byte[]](0x90, 0x90), 0, 2) } } finally { $fs.Close() }
+      $check = [IO.File]::ReadAllBytes($exe)
+      foreach ($i in 0, 1) { if ([BitConverter]::ToString($check, $inspectAt[$i], 6).Replace('-', '') -ne $inspectPatched[$i]) { throw 'the new bytes did not stick' } }
+      Say '  allowed inspecting enemy players (Wow.exe updated; the original is in Tofu\Wow.exe.original)'
+      $script:Changed = $true
+    }
+  } catch {
+    Warn "Could not update Wow.exe to inspect enemy players ($($_.Exception.Message)). Everything else works."
+  }
+
   # ---- 7. clean up ----
   $legacy = Join-Path $WowDir 'Tofu Patches'
   if (Test-Path -LiteralPath $legacy) { Remove-Item -LiteralPath $legacy -Recurse -Force; Say '  removed the old Tofu Patches folder' }
